@@ -1,11 +1,13 @@
-FROM eclipse-temurin:21-jdk-alpine-3.20 AS build
+FROM eclipse-temurin:21-alpine AS build
 WORKDIR /app
-COPY pom.xml .
+COPY pom.xml mvnw ./
+COPY .mvn .mvn
+RUN chmod +x mvnw
+RUN ./mvnw dependency:go-offline
 COPY src ./src
-RUN apk add --no-cache maven
-RUN mvn clean package -DskipTests
+RUN ./mvnw clean package -DskipTests
 
-FROM eclipse-temurin:21-jdk-alpine-3.20
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8082
