@@ -2,31 +2,26 @@ spring:
   application:
     name: prestavice
 
-  datasource:
-    url: ${SPRING_DATASOURCE_URL}
-    username: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
-    driver-class-name: org.postgresql.Driver
+  profiles:
+    active: dev
 
-  Hikari:
-    maximum-pool-size: 5
-    minimum-idle: 2
-    connection-timeout: 30000
-    max-lifetime: 1800000
-    connection-test-query: SELECT 1
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 2
+      connection-timeout: 30000
+      max-lifetime: 1800000
 
   jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
     open-in-view: false
 
   jwt:
     secret: ${JWT_SECRET}
     expirationMs: 900000
+
 server:
   port: 8082
