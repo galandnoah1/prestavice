@@ -1,4 +1,4 @@
-package com.galandnoah.prestavice.config.security.service;
+package com.galandnoah.prestavice.security.service;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.galandnoah.prestavice.auth.entity.User;

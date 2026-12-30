@@ -1,4 +1,4 @@
-package com.galandnoah.prestavice.config.security.service;
+package com.galandnoah.prestavice.security.service;
 
 import com.galandnoah.prestavice.auth.entity.User;
 import com.galandnoah.prestavice.auth.repository.UserRepository;

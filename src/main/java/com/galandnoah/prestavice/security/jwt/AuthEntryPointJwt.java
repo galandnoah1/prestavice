@@ -1,4 +1,4 @@
-package com.galandnoah.prestavice.config.security.jwt;
+package com.galandnoah.prestavice.security.jwt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;

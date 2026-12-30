@@ -1,8 +1,8 @@
-package com.galandnoah.prestavice.config.security;
+package com.galandnoah.prestavice.security;
 
-import com.galandnoah.prestavice.config.security.jwt.AuthEntryPointJwt;
-import com.galandnoah.prestavice.config.security.jwt.AuthTokenFilter;
-import com.galandnoah.prestavice.config.security.service.UserDetailsServiceImpl;
+import com.galandnoah.prestavice.security.jwt.AuthEntryPointJwt;
+import com.galandnoah.prestavice.security.jwt.AuthTokenFilter;
+import com.galandnoah.prestavice.security.service.UserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
