@@ -1,4 +1,4 @@
-package com.galandnoah.prestavice.request;
+package com.galandnoah.prestavice.job;
 
 import com.galandnoah.prestavice.auth.entity.User;
 import com.galandnoah.prestavice.auth.repository.UserRepository;
@@ -10,15 +10,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 @RequiredArgsConstructor
-public class RequestMapper {
+public class JobMapper {
     private final UserRepository userRepository;
 
-    public Request toEntity(CreateRequest request) {
+    public Job toEntity(JobRequest request) {
 
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        return Request.builder()
+        return Job.builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .service(request.getService())
@@ -30,20 +30,20 @@ public class RequestMapper {
                 .build();
     }
 
-    public RequestResponse toResponse(Request request) {
+    public JobResponse toResponse(Job job) {
 
-        return RequestResponse.builder()
-                .id(request.getId())
-                .title(request.getTitle())
-                .description(request.getDescription())
-                .service(request.getService())
-                .city(request.getCity())
-                .address(request.getAddress())
-                .toCall(request.getToCall())
-                .isActive(request.getIsActive())
-                .createdAt(request.getCreatedAt())
-                .userId(request.getUser() != null ? request.getUser().getId() : null)
-                .username(request.getUser() != null ? request.getUser().getFirstname() + " " + request.getUser().getLastname() : null)
+        return JobResponse.builder()
+                .id(job.getId())
+                .title(job.getTitle())
+                .description(job.getDescription())
+                .service(job.getService())
+                .city(job.getCity())
+                .address(job.getAddress())
+                .toCall(job.getToCall())
+                .isActive(job.getIsActive())
+                .createdAt(job.getCreatedAt())
+                .userId(job.getUser().getId())
+                .username(job.getUser().getFirstname() + " " + job.getUser().getLastname())
                 .build();
     }
 }

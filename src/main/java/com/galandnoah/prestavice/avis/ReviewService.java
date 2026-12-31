@@ -1,10 +1,8 @@
 package com.galandnoah.prestavice.avis;
 
-import com.galandnoah.prestavice.artisan.repository.ArtisanRepository;
-import com.galandnoah.prestavice.auth.repository.UserRepository;
-import com.galandnoah.prestavice.avis.dto.AvisResponse;
-import com.galandnoah.prestavice.avis.dto.CreateAvisRequest;
-import com.galandnoah.prestavice.avis.entity.Avis;
+import com.galandnoah.prestavice.avis.dto.ReviewResponse;
+import com.galandnoah.prestavice.avis.dto.ReviewRequest;
+import com.galandnoah.prestavice.avis.entity.Review;
 import com.galandnoah.prestavice.common.Response;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -14,46 +12,43 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class AvisService {
+public class ReviewService {
 
-    private final AvisRepository avisRepository;
-    private final ArtisanRepository artisanRepository;
-    private final UserRepository userRepository;
-    private final AvisMapper avisMapper;
+    private final ReviewRepository reviewRepository;
+    private final ReviewMapper reviewMapper;
 
     // CREATE AVIS
     @Transactional
-    public Response<AvisResponse> create(CreateAvisRequest request) {
+    public Response<ReviewResponse> create(ReviewRequest request) {
         log.info("Création d'un avis pour l'artisan {}", request.getArtisanId());
 
-        if (avisRepository.existsByArtisanIdAndUserId(request.getArtisanId(), request.getUserId())) {
+        if (reviewRepository.existsByArtisanIdAndUserId(request.getArtisanId(), request.getUserId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vous avez déjà laissé un avis pour cet artisan");
         }
 
-        Avis avis = avisMapper.toEntity(request);
-        Avis saved = avisRepository.save(avis);
+        Review review = reviewMapper.toEntity(request);
+        Review saved = reviewRepository.save(review);
         log.info("Avis {} créé avec succès", saved.getId());
 
-        return Response.<AvisResponse>builder()
+        return Response.<ReviewResponse>builder()
                 .responseCode(HttpStatus.CREATED.value())
                 .responseMessage("Avis créé avec succès")
-                .data(avisMapper.toResponse(saved))
+                .data(reviewMapper.toResponse(saved))
                 .build();
     }
     // GET AVIS BY ARTISAN
     @Transactional
-    public Response<List<AvisResponse>> getByArtisan(UUID artisanId) {
-        List<AvisResponse> data = avisRepository.findByArtisanId(artisanId)
+    public Response<List<ReviewResponse>> getByArtisan( long artisanId) {
+        List<ReviewResponse> data = reviewRepository.findByArtisanId(artisanId)
                 .stream()
-                .map(avisMapper::toResponse)
+                .map(reviewMapper::toResponse)
                 .toList();
 
-        return Response.<List<AvisResponse>>builder()
+        return Response.<List<ReviewResponse>>builder()
                 .responseCode(HttpStatus.OK.value())
                 .responseMessage("Avis récupérés avec succès")
                 .data(data)
@@ -63,13 +58,13 @@ public class AvisService {
 
     // GET AVIS BY USER
     @Transactional
-    public Response<List<AvisResponse>> getByUser(UUID userId) {
-        List<AvisResponse> data = avisRepository.findByUserId(userId)
+    public Response<List<ReviewResponse>> getByUser( long userId) {
+        List<ReviewResponse> data = reviewRepository.findByUserId(userId)
                 .stream()
-                .map(avisMapper::toResponse)
+                .map(reviewMapper::toResponse)
                 .toList();
 
-        return Response.<List<AvisResponse>>builder()
+        return Response.<List<ReviewResponse>>builder()
                 .responseCode(HttpStatus.OK.value())
                 .responseMessage("Avis récupérés avec succès")
                 .data(data)
@@ -78,8 +73,8 @@ public class AvisService {
     }
 
     // GET AVERAGE RATING FOR ARTISAN
-    public Response<Double> getAverageRating(UUID artisanId) {
-        Double average = avisRepository.findAverageRatingByArtisanId(artisanId);
+    public Response<Double> getAverageRating( long artisanId) {
+        Double average = reviewRepository.findAverageRatingByArtisanId(artisanId);
 
         return Response.<Double>builder()
                 .responseCode(HttpStatus.OK.value())
@@ -89,11 +84,11 @@ public class AvisService {
     }
 
     // DELETE AVIS
-    public void delete(UUID id) {
-        if (!avisRepository.existsById(id)) {
+    public void delete( long id) {
+        if (!reviewRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Avis introuvable");
         }
-        avisRepository.deleteById(id);
+        reviewRepository.deleteById(id);
         log.info("Avis {} supprimé", id);
     }
 }

@@ -9,7 +9,6 @@ import com.galandnoah.prestavice.auth.entity.UserRole;
 import com.galandnoah.prestavice.auth.mapper.UserMapper;
 import com.galandnoah.prestavice.auth.repository.RoleRepository;
 import com.galandnoah.prestavice.auth.repository.UserRepository;
-import com.galandnoah.prestavice.common.Response;
 import com.galandnoah.prestavice.security.jwt.JwtUtils;
 import com.galandnoah.prestavice.security.service.UserDetailsImpl;
 import jakarta.transaction.Transactional;
@@ -28,8 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
-
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -43,7 +40,7 @@ public class AuthService {
     private final UserMapper userMapper;
 
     @Transactional
-    public Response<RegisterUserResponse> register(RegisterRequest request){
+    public RegisterResponse register(RegisterRequest request){
         log.info("Enregistrement d'un nouvel utilisateur avec pour email: {}", request.getEmail());
             if (userRepository.existsByEmail(request.getEmail()))
             {
@@ -82,24 +79,23 @@ public class AuthService {
          User saved =    userRepository.save(user);
 
             // return response DTO
-        RegisterUserResponse registerUserResponse = RegisterUserResponse.builder()
+        RegisterResponse registerResponse = RegisterResponse.builder()
+                .id(saved.getId())
                 .lastname(saved.getLastname())
                 .firstname(saved.getFirstname())
                 .email(saved.getEmail())
                 .build();
-        log.info("New user registered with succcess");
-        return Response.<RegisterUserResponse>builder()
-                .responseCode(200)
-                .responseMessage("SUCCESS")
-                .data(registerUserResponse)
-                .build();
-
+        
+        log.info("New user registered with success");
+        
+        
+        return registerResponse;
     }
 
     @Transactional
-    public Response<Object> login(LoginRequest request)
+    public LoginResponse login(LoginRequest request)
     {
-        //Check if User by Email exist
+        //Check if a user with  this email was registered
         userRepository.findByEmail(request.getEmail())
                 .orElseThrow(()-> new RuntimeException("Adresse e-mail introuvable, veuillez vous inscrire"));
 
@@ -114,7 +110,7 @@ public class AuthService {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        LoginResponse loginResponse = LoginResponse.builder()
+        return LoginResponse.builder()
                 .lastname(userDetails.getLastname())
                 .firstname(userDetails.getFirstname())
                 .accessToken(jwt)
@@ -122,22 +118,19 @@ public class AuthService {
                 .tokenType("Bearer")
                 .email(userDetails.getEmail())
                 .build();
-        return Response.builder()
-                .responseCode(200)
-                .responseMessage("SUCCESS")
-                .data(loginResponse)
-                .build();
     }
 
     @Transactional
-    public Response<Object> getUser()
+    public UserResponse getUser()
     {
         Authentication authentication = SecurityContextHolder
                 .getContext()
                 .getAuthentication();
 
         UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-        UUID userId = userDetails.getId();
+
+
+        long userId = userDetails.getId();
 
         User user = userRepository.findById(userId)
                 .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email not found"));
@@ -151,9 +144,8 @@ public class AuthService {
                     .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aucun compte artisan associé"));
         }
 
-        UserResponse userResponse = UserResponse.builder()
-                .id(user.getId())
-                .artisanId(artisan != null ? artisan.getId() : null)
+        UserResponse response =  UserResponse.builder()
+                .id(userId)
                 .firstname(user.getFirstname())
                 .lastname(user.getLastname())
                 .email(user.getEmail())
@@ -165,44 +157,31 @@ public class AuthService {
                 .isActive(user.isActive())
                 .roles(user.getRoles().stream().map(Role::getName).toList())
                 .build();
-
-        return Response.builder()
-                .responseMessage("SUCCESS")
-                .responseCode(200)
-                .data(userResponse)
-                .build();
+        log.info("User {} logged in", response);
+        return response;
     }
 
     // GET ALL USERS
-    public Response<List<UserResponse>> getAllUsers() {
-        List<UserResponse> data = userRepository.findAll()
+    public List<UserResponse> getAllUsers() {
+
+        return userRepository.findAll()
                 .stream()
                 .map(userMapper::toResponse)
                 .toList();
-
-        return Response.<List<UserResponse>>builder()
-                .responseCode(HttpStatus.OK.value())
-                .responseMessage("SUCCESS")
-                .data(data)
-                .totalData((long) data.size())
-                .build();
     }
 
     // GET USER BY ID
-    public Response<UserResponse> getUserById(UUID id) {
+    public UserResponse getUserById(long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
 
-        return Response.<UserResponse>builder()
-                .responseCode(HttpStatus.OK.value())
-                .responseMessage("SUCCESS")
-                .data(userMapper.toResponse(user))
-                .build();
+        return userMapper
+                .toResponse(user);
     }
 
     // UPDATE USER (profil)
     @Transactional
-    public Response<UserResponse> update(UUID id, UpdateUserRequest request) {
+    public UserResponse update(long id, UpdateUserRequest request) {
         log.info("Mise à jour du profil utilisateur {}", id);
 
         User user = userRepository.findById(id)
@@ -220,16 +199,12 @@ public class AuthService {
         User updated = userRepository.save(user);
         log.info("Utilisateur {} mis à jour avec succès", id);
 
-        return Response.<UserResponse>builder()
-                .responseCode(HttpStatus.OK.value())
-                .responseMessage("SUCCESS")
-                .data(userMapper.toResponse(updated))
-                .build();
+        return userMapper.toResponse(updated);
     }
 
     // CHANGE PASSWORD
     @Transactional
-    public void changePassword(UUID id, ChangePasswordRequest request) {
+    public void changePassword(long id, ChangePasswordRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
 
@@ -244,7 +219,7 @@ public class AuthService {
 
     // DEACTIVATE (soft delete)
     @Transactional
-    public void deactivate(UUID id) {
+    public void deactivate( long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
 
@@ -254,7 +229,7 @@ public class AuthService {
     }
 
     // DELETE (hard delete)
-    public void delete(UUID id) {
+    public void delete( long id) {
         if (!userRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable");
         }

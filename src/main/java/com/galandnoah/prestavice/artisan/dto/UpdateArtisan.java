@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class UpdateArtisanRequest {
+public class UpdateArtisan {
     private String phoneNumber;
     private String city;
     private String service;

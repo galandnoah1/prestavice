@@ -21,7 +21,7 @@ public class UserDetailsImpl implements UserDetails {
     private final static long serialVersionUID = 1L;
 
 
-    private final UUID id;
+    private final long id;
 
 
     private final String email;
@@ -36,7 +36,7 @@ public class UserDetailsImpl implements UserDetails {
 
     private final Collection<? extends GrantedAuthority> authorities;
 
-    public UserDetailsImpl(UUID id, String email, String firstname, String lastname, String password, Collection<? extends GrantedAuthority> authorities)
+    public UserDetailsImpl(long id, String email, String firstname, String lastname, String password, Collection<? extends GrantedAuthority> authorities)
     {
         this.id = id;
         this.email = email;

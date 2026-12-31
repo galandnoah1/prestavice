@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RegisterArtisanRequest {
+public class ArtisanRequest {
     private RegisterRequest user;
     private String phoneNumber;
     private String city;

@@ -4,9 +4,9 @@ import com.galandnoah.prestavice.artisan.entity.Artisan;
 import com.galandnoah.prestavice.artisan.repository.ArtisanRepository;
 import com.galandnoah.prestavice.auth.entity.User;
 import com.galandnoah.prestavice.auth.repository.UserRepository;
-import com.galandnoah.prestavice.avis.dto.AvisResponse;
-import com.galandnoah.prestavice.avis.dto.CreateAvisRequest;
-import com.galandnoah.prestavice.avis.entity.Avis;
+import com.galandnoah.prestavice.avis.dto.ReviewResponse;
+import com.galandnoah.prestavice.avis.dto.ReviewRequest;
+import com.galandnoah.prestavice.avis.entity.Review;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -14,19 +14,19 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 @RequiredArgsConstructor
-public class AvisMapper {
+public class ReviewMapper {
 
     private final ArtisanRepository artisanRepository;
     private final UserRepository userRepository;
 
-    public Avis toEntity(CreateAvisRequest request) {
+    public Review toEntity(ReviewRequest request) {
         Artisan artisan = artisanRepository.findById(request.getArtisanId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artisan introuvable"));
 
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
 
-        return Avis.builder()
+        return Review.builder()
                 .rating(request.getRating())
                 .comment(request.getComment())
                 .artisan(artisan)
@@ -34,21 +34,21 @@ public class AvisMapper {
                 .build();
     }
 
-    public AvisResponse toResponse(Avis avis) {
-        Artisan artisan = avis.getArtisan();
+    public ReviewResponse toResponse(Review review) {
+        Artisan artisan = review.getArtisan();
         User artisanUser = artisan.getUser();
 
-        return AvisResponse.builder()
-                .id(avis.getId())
-                .rating(avis.getRating())
-                .comment(avis.getComment())
+        return ReviewResponse.builder()
+                .id(review.getId())
+                .rating(review.getRating())
+                .comment(review.getComment())
                 .artisanId(artisan.getId())
                 .artisanFirstname(artisanUser.getFirstname())
                 .artisanLastname(artisanUser.getLastname())
                 .artisanService(artisan.getService())
-                .userId(avis.getUser().getId())
-                .username(avis.getUser().getFirstname() + " " + avis.getUser().getLastname())
-                .createdAt(avis.getCreatedAt())
+                .userId(review.getUser().getId())
+                .username(review.getUser().getFirstname() + " " + review.getUser().getLastname())
+                .createdAt(review.getCreatedAt())
                 .build();
     }
 }

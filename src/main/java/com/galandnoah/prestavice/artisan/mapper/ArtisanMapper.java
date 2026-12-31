@@ -1,6 +1,6 @@
 package com.galandnoah.prestavice.artisan.mapper;
 
-import com.galandnoah.prestavice.artisan.dto.RegisterArtisanResponse;
+import com.galandnoah.prestavice.artisan.dto.ArtisanResponse;
 import com.galandnoah.prestavice.artisan.entity.Artisan;
 import com.galandnoah.prestavice.auth.entity.User;
 import org.springframework.stereotype.Component;
@@ -8,10 +8,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class ArtisanMapper {
 
-    public static RegisterArtisanResponse toResponse(Artisan artisan)
+    public static ArtisanResponse toResponse(Artisan artisan)
     {
         User user = artisan.getUser();
-        return RegisterArtisanResponse.builder()
+        return ArtisanResponse.builder()
                 .id(artisan.getId())
                 .bio(artisan.getBio())
                 .lastname(user.getLastname())
@@ -24,18 +24,3 @@ public class ArtisanMapper {
                 .build();
     }
 }
-
-
-/**
- *     private UUID id;
- *     private String lastname;
- *     private String firstname;
- *     private String email;
- *     private String phoneNumber;
- *     private String city;
- *     private String service;
- *     private String bio;
- *     @JsonProperty("is_certified")
- *     private Boolean isCertified;
- *
- * */

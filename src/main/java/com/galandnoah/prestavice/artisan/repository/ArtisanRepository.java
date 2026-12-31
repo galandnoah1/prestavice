@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ArtisanRepository extends JpaRepository<Artisan, UUID> {
+public interface ArtisanRepository extends JpaRepository<Artisan, Long> {
     Optional<Artisan> findByUser(User user);
 
     List<Artisan> findByCityAndService(String city, String service);
