@@ -1,4 +1,4 @@
-package com.galandnoah.prestavice.request;
+package com.galandnoah.prestavice.job;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -6,14 +6,13 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
-import java.util.UUID;
 
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RequestResponse {
+public class JobResponse {
     private String description;
     private String title;
     private String service;
@@ -21,8 +20,8 @@ public class RequestResponse {
     private String address;
     private String toCall;
     private Boolean isActive;
-    private UUID id;
-    private UUID userId;
+    private long id;
+    private long userId;
     private String username;
     private Timestamp createdAt;
 }

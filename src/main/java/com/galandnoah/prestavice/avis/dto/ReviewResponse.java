@@ -6,21 +6,20 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
-import java.util.UUID;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class AvisResponse {
-    private UUID id;
+public class ReviewResponse {
+    private long id;
     private Integer rating;
     private String comment;
-    private UUID artisanId;
+    private long artisanId;
     private String artisanFirstname;
     private String artisanLastname;
     private String artisanService;
-    private UUID userId;
+    private long userId;
     private String username;
     private Timestamp createdAt;
 }

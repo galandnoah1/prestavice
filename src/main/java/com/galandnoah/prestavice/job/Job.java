@@ -1,4 +1,4 @@
-package com.galandnoah.prestavice.request;
+package com.galandnoah.prestavice.job;
 
 
 import com.galandnoah.prestavice.auth.entity.User;
@@ -8,20 +8,19 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.sql.Timestamp;
-import java.util.UUID;
 
 @Entity
-@Table(name = "requests")
+@Table(name = "jobs")
 @AllArgsConstructor
 @NoArgsConstructor
 @Setter
 @Getter
 @Builder
-public class Request {
+public class Job {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
     private String title;
     private String description;
     private String service;

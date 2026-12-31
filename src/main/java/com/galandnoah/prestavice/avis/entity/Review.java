@@ -13,16 +13,16 @@ import java.sql.Timestamp;
 import java.util.UUID;
 
 @Entity
-@Table(name = "avis")
+@Table(name = "reviews")
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Avis {
+public class Review {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
 
     @Column(nullable = false)
     private Integer rating; // 1 à 5

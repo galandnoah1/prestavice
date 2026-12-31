@@ -6,14 +6,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.UUID;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RegisterArtisanResponse {
-    private UUID id;
+public class ArtisanResponse {
+    private long id;
     private String lastname;
     private String firstname;
     private String email;

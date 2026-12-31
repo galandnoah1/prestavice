@@ -1,7 +1,6 @@
 package com.galandnoah.prestavice.auth.entity;
 
-import com.galandnoah.prestavice.artisan.entity.Artisan;
-import com.galandnoah.prestavice.request.Request;
+import com.galandnoah.prestavice.job.Job;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -11,7 +10,6 @@ import java.sql.Timestamp;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 @Entity
 @Table(name = "users")
@@ -23,8 +21,8 @@ import java.util.UUID;
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
 
     private String firstname;
 
@@ -45,7 +43,7 @@ public class User {
 
 
     @OneToMany(mappedBy = "user")
-    private List<Request> requests;
+    private List<Job> jobs;
 
 
     @Column(name = "is_active")
